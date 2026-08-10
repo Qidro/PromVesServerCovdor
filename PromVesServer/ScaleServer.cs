@@ -1,30 +1,44 @@
+using Microsoft.Extensions.Options;
 using PromVesServer.Models;
 using PromVesServer.Service;
+using PromVesServerCovdor.Models;
+using PromVesServerCovdor.Service;
 using System.Reflection.PortableExecutable;
 
 namespace PromVesServer
 {
     public class ScaleServer : BackgroundService
     {
-        private readonly IConfiguration _configuration;
+        private readonly ScalePortSettings _scaleSettings;
+        private readonly BoardPortSettings _boardSettings;
         private readonly ILogger<ScaleServer> _logger;
         private readonly ILoggerFactory _loggerFactory;
         //общий обьект для других классов, отвечает за сохранение данных с com портов
         private readonly CounterStorageService _storage;
 
-        public ScaleServer(IConfiguration configuration, ILogger<ScaleServer> logger, ILoggerFactory loggerFactory, CounterStorageService storage)
+        public ScaleServer(IOptions<ScalePortSettings> scaleSettings, IOptions<BoardPortSettings> boardSettings, ILogger<ScaleServer> logger, ILoggerFactory loggerFactory, CounterStorageService storage)
         {
-            _configuration = configuration;
+            _scaleSettings = scaleSettings.Value;
+            _boardSettings = boardSettings.Value;
             _logger = logger;
             _loggerFactory = loggerFactory;
             _storage = storage;
         }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            //сохраняем конфигурацию каждого com порта
-            var ports = _configuration
-            .GetSection("SerialPorts")
-            .Get<List<SerialPortSettingsModel>>();
+            //сохраняем конфигурацию каждого com порта для весов
+            var ports = _scaleSettings.SerialPorts;
+            //сохраняем конфигурацию каждого com порта для табло
+            var portsBoard = _boardSettings.SerialPorts;
+
+            foreach (var port in portsBoard)
+            {
+                _logger.LogInformation(
+                    "Порт: Id={Id}, PortName={PortName}, BaudRate={BaudRate}",
+                    port.Id,
+                    port.PortName,
+                    port.BaudRate);
+            }
             //лист, где будут храниться ссылки на фоновые операции
             var tasks = new List<Task>();
             //перебираем ports с конфигурациями com портов 
@@ -32,7 +46,7 @@ namespace PromVesServer
             {
                 //создаем для каждого обьекта свой logger
                 var readerLogger = _loggerFactory.CreateLogger<ComPortService>();
-                
+
                 var _comPortService = new ComPortService(port,
                     readerLogger,
                     _storage);
@@ -41,6 +55,22 @@ namespace PromVesServer
                 tasks.Add(
                     _comPortService.ConnectSerialPort(stoppingToken));
             }
+
+            // перебираем ports с конфигурациями com портов для табла
+            foreach (var _portsBoard in portsBoard)
+            {
+                //создаем для каждого обьекта свой logger
+                var readerLogger = _loggerFactory.CreateLogger<BoardService>();
+
+                var _boardService = new BoardService(_portsBoard,
+                    readerLogger,
+                    _storage);
+
+                //создание нового компонента в List
+                tasks.Add(
+                    _boardService.ConnectSerialPort(stoppingToken));
+            }
+
             //отдельный логер для класса TcpServerService
             var readerLoggerTcpServerService = _loggerFactory.CreateLogger<TcpServerService>();
             TcpServerService tcp = new TcpServerService(readerLoggerTcpServerService, _storage);

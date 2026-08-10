@@ -1,0 +1,22 @@
+{
+  "SerialPorts": [
+    {
+      "Id": 1,
+      "PortName": "COM6",
+      "BaudRate": 1200,
+      "DataBits": 8,
+      "Parity": "None",
+      "StopBits": "One",
+      "Handshake": "None"
+    },
+    {
+      "Id": 2,
+      "PortName": "COM8",
+      "BaudRate": 1200,
+      "DataBits": 8,
+      "Parity": "None",
+      "StopBits": "One",
+      "Handshake": "None"
+    }
+  ]
+}
