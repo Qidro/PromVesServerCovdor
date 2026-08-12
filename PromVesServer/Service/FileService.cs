@@ -26,7 +26,7 @@ namespace PromVesServer.Service
             while (!cancellationToken.IsCancellationRequested)
             {
                 //получаем данные взвешивания
-                WeighingResult = _storage.GetMessage();
+                WeighingResult = _storage.GetMessage(0);
                 //парсим их в массив, сохраняя данных в тоннах и оставляем 2 значения после запятой
                 WeighingCards = WeighingResult
                 .Split(';')

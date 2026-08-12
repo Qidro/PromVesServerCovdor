@@ -68,15 +68,16 @@ namespace PromVesServer
 
                 //создание нового компонента в List
                 tasks.Add(
-                    _boardService.ConnectSerialPort(stoppingToken));
+                    _boardService.ConnectSerialPortBoard(stoppingToken, _portsBoard.Id));
             }
 
             //отдельный логер для класса TcpServerService
             var readerLoggerTcpServerService = _loggerFactory.CreateLogger<TcpServerService>();
-            TcpServerService tcp = new TcpServerService(readerLoggerTcpServerService, _storage);
+            TcpServerService tcpFirstScale = new TcpServerService(readerLoggerTcpServerService, _storage);
+            TcpServerService tcpSecondScale = new TcpServerService(readerLoggerTcpServerService, _storage);
             //добавляем работу TCP/IP сервера в колекцию задач
-            tasks.Add(tcp.StartAsync(stoppingToken));
-
+            tasks.Add(tcpFirstScale.StartAsync(stoppingToken, 5002, 1));
+            tasks.Add(tcpSecondScale.StartAsync(stoppingToken, 5003, 2));
             //отдельный логер для класса FileService
             var readerLoggerFileService = _loggerFactory.CreateLogger<FileService>();
             FileService _fileService = new FileService(readerLoggerFileService, _storage);

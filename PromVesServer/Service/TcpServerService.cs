@@ -11,18 +11,19 @@ namespace PromVesServer.Service
         private readonly ILogger<TcpServerService> _logger;
         private readonly CounterStorageService _storage;
         private TcpListener? _listener;
-        private int Port = 5002;
+        //private int Port = 5002;
         public TcpServerService(ILogger<TcpServerService> logger, CounterStorageService storage)
         { 
             _logger = logger;
             _storage = storage;
         }
-
-        public async Task StartAsync(CancellationToken cancellationToken)
+        //метод запуская TCP сервера
+        public async Task StartAsync(CancellationToken cancellationToken, int Port, int BourdNumber)
         {
             // Получаем локальный IP
             IPAddress ipAddress = GetLocalIPAddress();
             _listener = new TcpListener(ipAddress, Port);
+            //запуск сервера
             _listener.Start();
 
             _logger.LogInformation("TCP сервер запущен: {ip}:{port}", ipAddress, Port);
@@ -31,9 +32,12 @@ namespace PromVesServer.Service
             {
                 try
                 {
+                    //ожидание подключения и запуск метода по отправки данных
                     TcpClient client = await _listener.AcceptTcpClientAsync(cancellationToken);
-
-                    await HandleClientAsync(client, cancellationToken);
+                    _logger.LogInformation(
+                    "Принят новый клиент: {Remote}",
+                    client.Client.RemoteEndPoint);
+                    await HandleClientAsync(client, cancellationToken, BourdNumber);
                 }
                 catch (OperationCanceledException)
                 {
@@ -49,7 +53,8 @@ namespace PromVesServer.Service
 
             _logger.LogInformation("TCP сервер остановлен");
         }
-        private async Task HandleClientAsync(TcpClient client, CancellationToken cancellationToken)
+        //метод отправки данных клиенту
+        private async Task HandleClientAsync(TcpClient client, CancellationToken cancellationToken, int BourdNumber)
         {
             try
             {
@@ -59,16 +64,17 @@ namespace PromVesServer.Service
                 {
 
 
-                    //_logger.LogInformation("Подключился клиент {ip}:{port}",
-                    //    remote?.Address,
-                    //    remote?.Port);
-
-
+                    
                     //var DateTime.UtcNow - LastUpdate
-                    byte[] buffer = Encoding.UTF8.GetBytes(_storage.GetMessage());
+
+                    //получение данных веса 
+                    byte[] buffer = Encoding.UTF8.GetBytes(_storage.GetMessage(BourdNumber));
 
                     await stream.WriteAsync(buffer, cancellationToken);
-
+                    _logger.LogInformation(
+                        "Отправлено клиенту {Remote}: {Message}",
+                       remote,
+                       buffer);
                     //_logger.LogInformation("Сообщение отправлено");
 
                     await Task.Delay(100, cancellationToken);
@@ -84,6 +90,7 @@ namespace PromVesServer.Service
                client.Close();
             }
         }
+        //получение локального IP
         private static IPAddress GetLocalIPAddress()
         {
             var host = Dns.GetHostEntry(Dns.GetHostName());

@@ -2,6 +2,7 @@
 using PromVesServer.Service;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO.Ports;
 using System.Text;
 
@@ -33,8 +34,8 @@ namespace PromVesServerCovdor.Service
             _logger = logger;
             _storage = storage;
         }
-
-        public async Task ConnectSerialPort(CancellationToken cancellationToken)
+        //метод по открытию com порта и отправки данных на табло
+        public async Task ConnectSerialPortBoard(CancellationToken cancellationToken, int numberBoud)
         {
             //бесконечный цикл, если будет ошибка возникает - переподключаемся к com порту
             while (!cancellationToken.IsCancellationRequested)
@@ -49,7 +50,9 @@ namespace PromVesServerCovdor.Service
 
                     while (!cancellationToken.IsCancellationRequested)
                     {
-                        _serialPort.Write('\u0002' + "    " + 5555 + '\u000D' + '\u000A');
+                        var dataWeight = _storage.GetWeight(numberBoud);
+                        _logger.LogInformation("значение: "+ dataWeight);
+                        _serialPort.Write('\u0002' + "    " + dataWeight.ToString("F2", CultureInfo.InvariantCulture).Replace(',', '.') + '\u000D' + '\u000A');
                         await Task.Delay(500, cancellationToken);
                     }
 
