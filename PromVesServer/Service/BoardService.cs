@@ -52,7 +52,7 @@ namespace PromVesServerCovdor.Service
                     {
                         var dataWeight = _storage.GetWeight(numberBoud);
                         _logger.LogInformation("значение: "+ dataWeight);
-                        _serialPort.Write('\u0002' + "    " + dataWeight.ToString("F2", CultureInfo.InvariantCulture).Replace(',', '.') + '\u000D' + '\u000A');
+                        _serialPort.Write('\u0002' + "     " + dataWeight.ToString("F2", CultureInfo.InvariantCulture).Replace(',', '.') + '\u000D' + '\u000A');
                         await Task.Delay(500, cancellationToken);
                     }
 
