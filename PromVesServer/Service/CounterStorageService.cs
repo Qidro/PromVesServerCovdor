@@ -84,7 +84,27 @@ namespace PromVesServer.Service
                 //    : "OFFLINE"));
             }
         }
+        public string GetMessage()
+        {
+            lock (_lock)
+            {
+                //foreach (var state in _values.Values)
+                //{
+                //    if (DateTime.UtcNow - state.LastUpdate > TimeSpan.FromSeconds(5))
+                //    {
+                //        state.Online = false;
+                //    }
+                //}
 
+                //сортировка по ключам и слияния их в стандарт (пример: 123;132;321;312)
+                //если с весами с одного com порта нет соединения, то строка будет такая: 123;132;321;OFFLINE
+                return string.Join(";", _values
+                .OrderBy(x => x.Key)
+                .Select(x => x.Value.Online
+                    ? x.Value.Weight.ToString()
+                    : "OFFLINE"));
+            }
+        }
         public decimal GetWeight(int numberScale)
         {
             lock (_lock)
