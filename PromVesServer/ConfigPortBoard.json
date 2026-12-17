@@ -2,7 +2,7 @@
   "SerialPorts": [
     {
       "Id": 1,
-      "PortName": "COM6",
+      "PortName": "COM25",
       "BaudRate": 1200,
       "DataBits": 8,
       "Parity": "None",
@@ -11,7 +11,7 @@
     },
     {
       "Id": 2,
-      "PortName": "COM8",
+      "PortName": "COM26",
       "BaudRate": 1200,
       "DataBits": 8,
       "Parity": "None",

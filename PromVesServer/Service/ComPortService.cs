@@ -112,10 +112,10 @@ namespace PromVesServer.Service
                             continue;
                         }
 
-                        _logger.LogInformation(
-                            "Получил сообщение {Port}: {Value}",
-                            NamePort,
-                            value);
+                        //_logger.LogInformation(
+                        //    "Получил сообщение {Port}: {Value}",
+                        //    NamePort,
+                        //    value);
 
                         _storage.UpdateValue(IdPort, value);
                     }

@@ -105,7 +105,7 @@ namespace PromVesServer.Service
                     : "OFFLINE"));
             }
         }
-        public decimal GetWeight(int numberScale)
+        public string GetWeight(int numberScale)
         {
             lock (_lock)
             {
@@ -123,54 +123,71 @@ namespace PromVesServer.Service
                 {
                     case 1:
                         {
-                            if (_values.TryGetValue(1, out var value1) &&
-                                _values.TryGetValue(2, out var value2))
-                            {
-                                var firstTwo = _values
+                            //if (_values.TryGetValue(1, out var value1) &&
+                            //    _values.TryGetValue(2, out var value2))
+                            //{
+                                return string.Join(";", _values
                                 .OrderBy(x => x.Key)
                                 .Take(2)
-                                .Select(x => x.Value)
-                                .ToList();
-                                sumWeightBoardOne = firstTwo[0].Weight + firstTwo[1].Weight;
+                                .Select(x => x.Value.Online
+                                    ? x.Value.Weight.ToString()
+                                    : "OFFLINE"));
+                                //var firstTwo = _values
+                                //.OrderBy(x => x.Key)
+                                //.Take(2)
+                                //.Select(x => x.Value.Online
+                                //? x.Value.Weight.ToString()
+                                //: "OFFLINE"));
+                                //.ToList();
+                                //sumWeightBoardOne = firstTwo[0].Weight + firstTwo[1].Weight;
 
-                                sumWeightBoardOneDecimal =
-                                    Math.Round(
-                                        (decimal)sumWeightBoardOne / 1000m,
-                                        2);
+                                //sumWeightBoardOneDecimal =
+                                //    Math.Round(
+                                //        (decimal)sumWeightBoardOne / 1000m,
+                                //        2);
 
-                                return sumWeightBoardOneDecimal;
-                            }
+                                //return sumWeightBoardOneDecimal;
+                            //}
 
-                            return 0m;
+                            //return "0";
                         }
                     //break;
                     case 2:
                         {
-                            if (_values.TryGetValue(3, out var value1) &&
-                                _values.TryGetValue(4, out var value2))
-                            {
-                                var lastTwo = _values
+                            return string.Join(";", _values
                                 .OrderBy(x => x.Key)
                                 .TakeLast(2)
-                                .Select(x => x.Value)
-                                .ToList();
-                                sumWeightBoardTwo = lastTwo[0].Weight + lastTwo[1].Weight;
+                                .Select(x => x.Value.Online
+                                    ? x.Value.Weight.ToString()
+                                    : "OFFLINE"));
 
-                                sumWeightBoardTwoDecimal =
-                                    Math.Round(
-                                        (decimal)sumWeightBoardTwo / 1000m,
-                                        2);
+                            //if (_values.TryGetValue(3, out var value1) &&
+                            //    _values.TryGetValue(4, out var value2))
+                            //{
+                            //    var lastTwo = _values
+                            //    .OrderBy(x => x.Key)
+                            //    .TakeLast(2)
+                            //    .Select(x => x.Value)
+                            //    .ToList();
+                            //    sumWeightBoardTwo = lastTwo[0].Weight + lastTwo[1].Weight;
 
-                                return sumWeightBoardTwoDecimal;
-                            }
+                            //    sumWeightBoardTwoDecimal =
+                            //        Math.Round(
+                            //            (decimal)sumWeightBoardTwo / 1000m,
+                            //            2);
 
-                            return 0m;
+                            //    return sumWeightBoardTwoDecimal;
+                            //}
+
+                            //return 0m;
                         }
+
                         //break;
                 }
+                return "0";
                 //int sumWeight = _values[1].Weight + _values[2].Weight;
 
-                return 0;
+                //return 0;
 
             }
         }
